@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#087d79">
+  <meta name="robots" content="noindex">
+  <title>Đăng ký khám | Phòng khám</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Đi đến nội dung</a>
+  <div id="app">
+    <header class="top">
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true">✚</span>
+        <span><strong data-clinic-name>Phòng khám</strong><small>Tiếp nhận bệnh nhân</small></span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="register" class="view">
+        <div class="hero">
+          <span class="eyebrow">ĐĂNG KÝ KHÁM</span>
+          <h1>Chào mừng đến phòng khám</h1>
+          <p>Vui lòng điền thông tin bên dưới. Sau khi gửi, bạn sẽ nhận được <strong>số thứ tự</strong> để chờ gọi khám.</p>
+        </div>
+
+        <div class="panel form-panel" id="form-panel">
+          <div class="panel-head">
+            <h2>Thông tin bệnh nhân</h2>
+            <span class="pill">Không cần đặt lịch</span>
+          </div>
+          <form id="register-form" novalidate>
+            <div class="grid">
+              <label>Họ và tên <b>*</b>
+                <input name="full_name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An">
+                <small class="field-error" data-error-for="full_name"></small>
+              </label>
+              <label>Ngày sinh <b>*</b>
+                <input name="date_of_birth" type="date" required min="1900-01-01">
+                <small class="field-error" data-error-for="date_of_birth"></small>
+              </label>
+              <label>Số điện thoại <b>*</b>
+                <input name="phone" type="tel" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Ví dụ: 0912 345 678">
+                <small class="field-error" data-error-for="phone"></small>
+              </label>
+              <label>Giới tính <b>*</b>
+                <select name="gender" required>
+                  <option value="">Chọn giới tính</option>
+                  <option>Nam</option>
+                  <option>Nữ</option>
+                  <option>Khác</option>
+                </select>
+                <small class="field-error" data-error-for="gender"></small>
+              </label>
+            </div>
+            <label>Địa chỉ
+              <input name="address" maxlength="250" autocomplete="street-address" placeholder="Không bắt buộc">
+            </label>
+            <label>Lý do đến khám
+              <textarea name="reason" maxlength="1000" rows="3" placeholder="Mô tả ngắn triệu chứng (không bắt buộc)"></textarea>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="consent" required>
+              <span>Tôi xác nhận thông tin đúng và đồng ý cung cấp dữ liệu cho việc tiếp nhận, khám chữa bệnh. <b>*</b></span>
+            </label>
+            <small class="field-error" data-error-for="consent"></small>
+            <button class="primary block" type="submit">Hoàn tất đăng ký <span aria-hidden="true">→</span></button>
+            <p id="register-message" class="message" role="alert" aria-live="assertive"></p>
+          </form>
+        </div>
+
+        <div class="panel form-panel ticket hidden" id="ticket" tabindex="-1" aria-live="polite">
+          <span class="eyebrow" id="ticket-eyebrow">ĐĂNG KÝ THÀNH CÔNG</span>
+          <p class="ticket-label">Số thứ tự của bạn</p>
+          <p class="ticket-number" id="ticket-number">--</p>
+          <p class="ticket-name" id="ticket-name"></p>
+          <p id="ticket-note">Vui lòng chờ nhân viên gọi số. Bạn có thể chụp màn hình để ghi nhớ số thứ tự.</p>
+          <p class="hint" id="ticket-countdown"></p>
+          <button class="outline block" type="button" id="register-another">Đăng ký cho người khác</button>
+        </div>
+      </section>
+    </main>
+
+    <footer><span data-clinic-name>Phòng khám</span> · Dữ liệu y tế được bảo vệ</footer>
+  </div>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="register.js"></script>
+</body>
+</html>

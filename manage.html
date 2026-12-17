@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#087d79">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Quản lý phòng khám | Phòng khám</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Đi đến nội dung</a>
+  <div id="app">
+    <header class="top">
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true">✚</span>
+        <span><strong data-clinic-name>Phòng khám</strong><small>Hồ sơ và lượt khám</small></span>
+      </div>
+      <nav id="session-bar" class="session-bar hidden" aria-label="Phiên làm việc">
+        <span class="who">Đang dùng: <strong id="staff-name"></strong></span>
+        <a href="register.html?kiosk=1" target="_blank" rel="noopener">Trang đăng ký ↗</a>
+        <button id="lock" class="outline small" type="button">Khóa phiên</button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- Unlock -->
+      <div id="unlock" class="panel login">
+        <span class="eyebrow">KHU VỰC NỘI BỘ</span>
+        <h1>Quản lý phòng khám</h1>
+        <p>Nhập tên của bạn và mã PIN quản lý. Tên được ghi vào lịch sử chỉnh sửa hồ sơ.</p>
+        <form id="pin-form">
+          <label>Tên người sử dụng
+            <input name="name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Ví dụ: BS. Lan">
+          </label>
+          <label>Mã PIN
+            <input type="password" name="pin" required autocomplete="off" minlength="6" placeholder="Nhập mã PIN">
+          </label>
+          <button class="primary block" type="submit">Mở trang quản lý</button>
+          <p class="message" id="pin-message" role="alert"></p>
+        </form>
+      </div>
+
+      <!-- Workspace -->
+      <div id="workspace" class="hidden">
+        <div class="dash-head">
+          <div>
+            <span class="eyebrow">TỔNG QUAN</span>
+            <h1 id="dash-title">Lượt khám hôm nay</h1>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Chế độ xem">
+            <button role="tab" id="tab-visits" aria-selected="true" aria-controls="view-visits" type="button">Lượt khám</button>
+            <button role="tab" id="tab-followups" aria-selected="false" aria-controls="view-followups" type="button">Hẹn tái khám</button>
+          </div>
+        </div>
+
+        <section id="view-visits" role="tabpanel" aria-labelledby="tab-visits">
+          <div class="stats">
+            <div class="stat"><span>Tổng lượt</span><strong id="stat-all">0</strong></div>
+            <div class="stat waiting"><span>Đang chờ</span><strong id="stat-waiting">0</strong></div>
+            <div class="stat progress"><span>Đang khám</span><strong id="stat-progress">0</strong></div>
+            <div class="stat done"><span>Hoàn thành</span><strong id="stat-done">0</strong></div>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <label>Tìm bệnh nhân
+                <input id="search" type="search" placeholder="Tên (có dấu hoặc không) hoặc số điện thoại" autocomplete="off">
+              </label>
+              <label>Ngày
+                <input id="date-filter" type="date">
+              </label>
+              <label>Trạng thái
+                <select id="status-filter">
+                  <option value="">Tất cả</option>
+                  <option value="active">Chờ + đang khám</option>
+                  <option value="waiting">Đang chờ</option>
+                  <option value="in_progress">Đang khám</option>
+                  <option value="done">Hoàn thành</option>
+                  <option value="no_show">Bỏ về</option>
+                  <option value="cancelled">Đã hủy</option>
+                </select>
+              </label>
+              <button class="outline" id="refresh" type="button">Làm mới</button>
+            </div>
+            <p id="list-hint" class="hint" aria-live="polite"></p>
+            <div id="visits" class="visit-list" role="list" aria-busy="false"></div>
+          </div>
+        </section>
+
+        <section id="view-followups" role="tabpanel" aria-labelledby="tab-followups" class="hidden">
+          <div class="panel">
+            <div class="toolbar">
+              <label>Khoảng thời gian
+                <select id="followup-range">
+                  <option value="0">Hôm nay</option>
+                  <option value="7" selected>7 ngày tới</option>
+                  <option value="30">30 ngày tới</option>
+                </select>
+              </label>
+              <button class="outline" id="followup-refresh" type="button">Làm mới</button>
+            </div>
+            <div id="followups" class="visit-list" role="list"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer><span data-clinic-name>Phòng khám</span> · Dữ liệu y tế được bảo vệ · Không chia sẻ mã PIN</footer>
+  </div>
+
+  <!-- Patient drawer -->
+  <dialog id="patient-panel" class="drawer" aria-labelledby="patient-title">
+    <div class="drawer-head">
+      <div>
+        <h2 id="patient-title">Hồ sơ bệnh nhân</h2>
+        <p id="patient-info" class="muted"></p>
+      </div>
+      <button id="close-patient" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="actions">
+        <button id="edit-patient" class="outline small" type="button">Sửa thông tin</button>
+        <button id="new-visit" class="secondary small" type="button">+ Lượt khám mới hôm nay</button>
+      </div>
+
+      <form id="patient-form" class="subpanel hidden">
+        <h3>Sửa thông tin bệnh nhân</h3>
+        <div class="grid">
+          <label>Họ và tên<input name="full_name" required minlength="2" maxlength="120"></label>
+          <label>Ngày sinh<input name="date_of_birth" type="date" required min="1900-01-01"></label>
+          <label>Số điện thoại<input name="phone" type="tel" required maxlength="20"></label>
+          <label>Giới tính
+            <select name="gender" required><option>Nam</option><option>Nữ</option><option>Khác</option></select>
+          </label>
+        </div>
+        <label>Địa chỉ<input name="address" maxlength="250"></label>
+        <div class="actions">
+          <button class="primary small" type="submit">Lưu thông tin</button>
+          <button class="outline small" type="button" id="cancel-edit">Hủy</button>
+        </div>
+        <p id="patient-message" class="message" role="status"></p>
+      </form>
+
+      <h3>Lịch sử khám</h3>
+      <div id="history" class="history"></div>
+
+      <form id="record-form" class="hidden">
+        <div class="record-head">
+          <div>
+            <h3>Kết quả lượt khám</h3>
+            <p id="record-visit-label" class="muted"></p>
+          </div>
+          <span id="record-status" class="badge"></span>
+        </div>
+        <p id="record-reason" class="reason hidden"></p>
+        <div class="actions" id="status-actions">
+          <button type="button" class="outline small" data-status="in_progress">Bắt đầu khám</button>
+          <button type="button" class="outline small" data-status="waiting">Đưa về hàng chờ</button>
+          <button type="button" class="outline small warn" data-status="no_show">Bỏ về</button>
+          <button type="button" class="outline small warn" data-status="cancelled">Hủy lượt</button>
+        </div>
+        <label>Triệu chứng<textarea name="symptoms" rows="2"></textarea></label>
+        <label>Chẩn đoán<textarea name="diagnosis" rows="2"></textarea></label>
+        <label>Hướng điều trị<textarea name="treatment" rows="2"></textarea></label>
+        <label>Thuốc / đơn thuốc<textarea name="medication" rows="3"></textarea></label>
+        <label>Lưu ý<textarea name="notes" rows="2"></textarea></label>
+        <label>Ngày tái khám
+          <input type="date" name="followup_date">
+          <span class="quick-dates">
+            <button type="button" class="chip" data-followup="7">+7 ngày</button>
+            <button type="button" class="chip" data-followup="14">+14 ngày</button>
+            <button type="button" class="chip" data-followup="30">+1 tháng</button>
+            <button type="button" class="chip" data-followup="">Xóa</button>
+          </span>
+        </label>
+        <div class="actions sticky-actions">
+          <button type="submit" class="outline" data-complete="false">Lưu nháp</button>
+          <button type="submit" class="primary" data-complete="true">Lưu &amp; hoàn thành khám</button>
+          <button type="button" class="outline" id="print-record">In phiếu</button>
+        </div>
+        <p class="hint">Phím tắt: Ctrl + S để lưu nháp.</p>
+        <p id="record-message" class="message" role="status"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="print-area" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="manage.js"></script>
+</body>
+</html>

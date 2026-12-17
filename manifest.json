@@ -1,0 +1,14 @@
+{
+  "name": "Phòng khám",
+  "short_name": "Phòng khám",
+  "description": "Đăng ký khám và quản lý lượt khám",
+  "lang": "vi",
+  "start_url": "manage.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5faf9",
+  "theme_color": "#087d79",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
