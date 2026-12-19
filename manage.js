@@ -29,6 +29,7 @@
     listMode: 'day',
     patient: null,
     patientVisits: [],
+    labResults: [],
     currentVisitId: '',
     dirty: false,
     listRequest: 0,
@@ -309,6 +310,7 @@
       const data = await authApi('patient', { patient_id: patientId });
       state.patient = data.patient;
       state.patientVisits = data.visits || [];
+      state.labResults = data.lab_results || [];
       state.currentVisitId = '';
       setDirty(false);
       renderPatient();
@@ -327,11 +329,58 @@
     const data = await authApi('patient', { patient_id: state.patient.id });
     state.patient = data.patient;
     state.patientVisits = data.visits || [];
+    state.labResults = data.lab_results || [];
     renderPatient();
     if (visitId) selectVisit(visitId, true);
   }
 
+  function renderLabResults() {
+    const area = $('#lab-results');
+    area.replaceChildren();
+    if (!state.labResults.length) {
+      const empty = document.createElement('p');
+      empty.className = 'muted'; empty.textContent = 'Chưa có ảnh kết quả cận lâm sàng.';
+      area.append(empty); return;
+    }
+    for (const item of state.labResults) {
+      const card = document.createElement('article'); card.className = 'lab-card';
+      const img = document.createElement('img'); img.src = item.url; img.alt = item.title; img.loading = 'lazy';
+      const title = document.createElement('strong'); title.textContent = item.title;
+      const link = document.createElement('a'); link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Xem ảnh lớn';
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'outline small warn'; del.textContent = 'Xóa ảnh';
+      del.addEventListener('click', async () => {
+        if (!confirm('Xóa kết quả "' + item.title + '" khỏi hồ sơ?')) return;
+        try { await authApi('delete_lab_result', { patient_id: state.patient.id, result_id: item.id }); await reloadPatient(); toast('Đã xóa ảnh'); }
+        catch (err) { toast(err.message, 'error'); }
+      });
+      card.append(img, title, link, del); area.append(card);
+    }
+  }
+
+  $('#lab-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const file = form.elements.image.files[0];
+    const title = form.elements.title.value.trim();
+    const msg = $('#lab-message');
+    if (!state.patient || !file || !title) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024 || file.size === 0) {
+      setMessage(msg, 'Chỉ chọn ảnh JPG, PNG hoặc WebP, dung lượng tối đa 3 MB.', 'error'); return;
+    }
+    const button = form.querySelector('button[type="submit"]'); button.disabled = true;
+    setMessage(msg, 'Đang tải ảnh lên...');
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file);
+      });
+      await authApi('upload_lab_result', { patient_id: state.patient.id, title, image_data: dataUrl });
+      form.reset(); await reloadPatient(); setMessage(msg, 'Đã lưu ảnh kết quả thành công.', 'success');
+    } catch (err) { setMessage(msg, err.message, 'error'); }
+    finally { button.disabled = false; }
+  });
+
   function renderPatient() {
+    renderLabResults();
     const p = state.patient;
     $('#patient-title').textContent = p.full_name;
     $('#patient-info').textContent = [

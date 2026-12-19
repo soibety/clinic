@@ -144,6 +144,19 @@
         <p id="patient-message" class="message" role="status"></p>
       </form>
 
+      <section class="lab-panel" aria-labelledby="lab-title">
+        <h3 id="lab-title">Kết quả cận lâm sàng</h3>
+        <p class="muted">Lưu ảnh xét nghiệm, siêu âm, X-quang hoặc kết quả khác vào hồ sơ bệnh nhân.</p>
+        <form id="lab-form" class="subpanel">
+          <label>Tên kết quả cận lâm sàng<input name="title" maxlength="150" required placeholder="Ví dụ: Công thức máu 19/12/2026"></label>
+          <label>Ảnh kết quả từ máy tính<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+          <p class="muted">Chấp nhận JPG, PNG, WebP; tối đa 3 MB mỗi ảnh.</p>
+          <button type="submit" class="primary small">Tải ảnh lên hồ sơ</button>
+          <p id="lab-message" class="message" role="status"></p>
+        </form>
+        <div id="lab-results" class="lab-grid"></div>
+      </section>
+
       <h3>Lịch sử khám</h3>
       <div id="history" class="history"></div>
 
